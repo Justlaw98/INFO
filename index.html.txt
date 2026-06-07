@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhytoSim AI - Infografía Interactiva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* CONFIGURACIÓN BASE - INFOGRAFÍA VERTICAL CONTINUA */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background-color: #e5e7eb; 
+            font-family: 'Lato', sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            padding: 40px 20px; 
+            color: #374151;
+        }
+
+        /* CONTENEDOR PRINCIPAL: Formato vertical largo */
+        .infographic {
+            width: 100%;
+            max-width: 900px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; }
+
+        /* SECCIÓN 1: CABECERA (HERO) */
+        .header {
+            background: linear-gradient(135deg, #064e3b 0%, #10b981 100%);
+            color: white;
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+        }
+        .header h1 { font-size: 3.5rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 10px; }
+        .header h2 { font-size: 1.5rem; font-weight: 400; color: #d1fae5; margin-bottom: 30px; }
+        .tag { background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; display: inline-block; backdrop-filter: blur(5px); }
+
+        /* SECCIÓN BASE PARA EL CUERPO */
+        .section { padding: 60px 50px; border-bottom: 2px dashed #f3f4f6; }
+        .section-title { font-size: 2.2rem; color: #064e3b; margin-bottom: 40px; text-align: center; position: relative; }
+        .section-title::after { content: ''; display: block; width: 60px; height: 4px; background: #10b981; margin: 15px auto 0; border-radius: 2px; }
+
+        /* INTERACTIVIDAD 1: TARJETAS FLIP (EL PROBLEMA) */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+        .flip-card { background-color: transparent; height: 280px; perspective: 1000px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s; transform-style: preserve-3d; cursor: pointer; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; padding: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .flip-card-front { background-color: #f8fafc; color: #0f172a; border-top: 5px solid #10b981; }
+        .flip-card-front i { font-size: 3rem; color: #10b981; margin-bottom: 20px; }
+        .flip-card-front h3 { font-size: 1.3rem; }
+        .flip-card-back { background-color: #064e3b; color: white; transform: rotateY(180deg); }
+        .flip-card-back p { font-size: 1rem; line-height: 1.5; }
+
+        /* INTERACTIVIDAD 2: TARJETAS DE EXPANSIÓN (LA SOLUCIÓN / VARIABLES) */
+        .expand-container { display: flex; flex-direction: column; gap: 20px; }
+        .expand-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px 30px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .expand-card::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 6px; background: #3b82f6; transition: width 0.3s ease; }
+        .expand-card:hover { transform: translateX(10px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .expand-card:hover::before { width: 12px; }
+        .expand-content { margin-left: 20px; flex-grow: 1; }
+        .expand-card h4 { font-size: 1.2rem; color: #1e293b; margin-bottom: 5px; }
+        .expand-card p { font-size: 0.95rem; color: #64748b; max-height: 0; opacity: 0; transition: all 0.4s ease; overflow: hidden; }
+        /* Efecto hover expansivo */
+        .expand-card:hover p { max-height: 100px; opacity: 1; margin-top: 10px; }
+        .expand-icon { font-size: 1.5rem; color: #3b82f6; transition: transform 0.3s ease; }
+        .expand-card:hover .expand-icon { transform: rotate(90deg); }
+
+        /* SECCIÓN ACTORES (GRID) */
+        .actors-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+        .actor-item { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 25px; }
+        .actor-icon { background: #f0fdf4; color: #10b981; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .actor-text h4 { font-size: 1.1rem; color: #064e3b; margin-bottom: 5px; }
+        .actor-text p { font-size: 0.95rem; line-height: 1.5; }
+
+        /* SECCIÓN REFERENCIAS */
+        .references { background: #1e293b; color: #94a3b8; padding: 50px; font-size: 0.85rem; border-radius: 0 0 24px 24px; }
+        .references h3 { color: #f8fafc; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 10px; }
+        .ref-item { margin-bottom: 15px; padding-left: 20px; text-indent: -20px; line-height: 1.6; }
+        
+        /* HERRAMIENTAS Y FORMATO */
+        .tools-badge { background: #f1f5f9; padding: 15px 25px; border-radius: 12px; display: inline-flex; align-items: center; gap: 15px; font-weight: 600; color: #475569; margin: 10px; border: 1px solid #e2e8f0; transition: transform 0.2s; }
+        .tools-badge:hover { transform: translateY(-3px); }
+        .tools-badge i { font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+
+<div class="infographic">
+    
+    <div class="header">
+        <span class="tag">Esquema Preliminar de Propuesta</span>
+        <h1>PhytoSim AI</h1>
+        <h2>Simulador Predictivo de Morfogénesis Vegetal</h2>
+        <p style="margin-top: 20px; font-size: 1.1rem; opacity: 0.9; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Una plataforma interactiva para acelerar la biotecnología agrícola y la micropropagación en la era del T-MEC.
+        </p>
+    </div>
+
+    <div class="section" style="background: #ffffff;">
+        <h2 class="section-title">El Cuello de Botella</h2>
+        <p style="text-align: center; margin-bottom: 40px; font-size: 1.1rem; max-width: 700px; margin-left: auto; margin-right: auto;">
+            Pasa el cursor sobre las tarjetas para descubrir la problemática actual en la región norteamericana.
+        </p>
+        
+        <div class="cards-grid">
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="fa-solid fa-flask"></i>
+                        <h3>Métodos Empíricos</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>La estandarización de medios de cultivo *in vitro* depende actualmente del ensayo y error físico, consumiendo meses de investigación.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="fa-solid fa-earth-americas"></i>
+                        <h3>Riesgo T-MEC</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>Sin innovación autónoma, la región no podrá redistribuir capacidades ante la demanda masiva de relocalización o nearshoring.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flip-card">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="fa-solid fa-microchip"></i>
+                        <h3>Brecha Cognitiva</h3>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>Falta un puente entre los avances en Inteligencia Artificial y la manufactura de material biológico avanzado a escala.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="background: #f8fafc;">
+        <h2 class="section-title">Solución: Oportunidad de Innovación</h2>
+        <div class="actors-grid">
+            <div>
+                <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" onerror="this.onerror=null;this.src='https://placehold.co/600x350/e0f2fe/0369a1?text=Biotecnologia+y+Datos'" alt="Biotecnología y datos" style="width: 100%; border-radius: 16px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); object-fit: cover; height: 350px;">
+            </div>
+            <div class="expand-container">
+                <p style="margin-bottom: 20px; font-weight: 600; color: #0f172a;">Arquitectura algorítmica predictiva basada en la interacción de:</p>
+                
+                <div class="expand-card">
+                    <div class="expand-content">
+                        <h4>Fitohormonas: Citocininas y Auxinas</h4>
+                        <p>Simulación cruzada de BAP y ANA para predecir organogénesis, formación de brotes y enraizamiento en especies como Dendrobium nobile.</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right expand-icon"></i>
+                </div>
+                
+                <div class="expand-card" style="border-left-color: #10b981;">
+                    <div class="expand-content">
+                        <h4>Bioestimulantes / Elicitores</h4>
+                        <p>Modelado del impacto del Quitosano en la resistencia y respuesta fisiológica sin tener que preparar el medio físicamente.</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right expand-icon"></i>
+                </div>
+
+                <div class="expand-card" style="border-left-color: #8b5cf6;">
+                    <div class="expand-content">
+                        <h4>Escalabilidad a Múltiples Especies</h4>
+                        <p>Calibrado con orquídeas, expandible a vainilla, berries y agaváceas de interés comercial para la industria agroalimentaria regional.</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right expand-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section" style="background: #ffffff;">
+        <h2 class="section-title">Ecosistema y Actores Clave</h2>
+        <div class="actors-grid">
+            <div>
+                <div class="actor-item">
+                    <div class="actor-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                    <div class="actor-text">
+                        <h4>Academia</h4>
+                        <p>Aportan los datos empíricos de los laboratorios y diseñan la arquitectura algorítmica.</p>
+                    </div>
+                </div>
+                <div class="actor-item">
+                    <div class="actor-icon"><i class="fa-solid fa-industry"></i></div>
+                    <div class="actor-text">
+                        <h4>Industria Manufacturera</h4>
+                        <p>Aplica los modelos a escala masiva para abastecer cadenas de suministro biológicas.</p>
+                    </div>
+                </div>
+                <div class="actor-item">
+                    <div class="actor-icon"><i class="fa-solid fa-building-columns"></i></div>
+                    <div class="actor-text">
+                        <h4>Gobiernos (T-MEC)</h4>
+                        <p>Regulan el flujo transfronterizo de datos, la ética de la IA y financian infraestructura.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: #f0fdf4; padding: 30px; border-radius: 16px; border: 1px solid #d1fae5;">
+                <h3 style="color: #064e3b; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-server"></i> Recursos Básicos
+                </h3>
+                <ul style="list-style-type: none;">
+                    <li style="margin-bottom: 15px;"><strong><i class="fa-solid fa-microchip" style="color:#10b981; width:20px;"></i> Tecnológicos:</strong> Servidores y capacidad de cómputo para Machine Learning.</li>
+                    <li style="margin-bottom: 15px;"><strong><i class="fa-solid fa-users" style="color:#10b981; width:20px;"></i> Humanos:</strong> Científicos de datos e ingenieros en biotecnología.</li>
+                    <li style="margin-bottom: 15px;"><strong><i class="fa-solid fa-file-contract" style="color:#10b981; width:20px;"></i> Normativos:</strong> Acuerdos de comercio digital y protección de propiedad intelectual.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="references">
+        <h3>Fuentes Académicas Especializadas</h3>
+        <div class="ref-item">
+            Conferencia de las Naciones Unidas sobre Comercio y Desarrollo [UNCTAD]. (2025). <i>Technology and Innovation Report 2025</i>. Naciones Unidas. https://unctad.org/system/files/official-document/tir2025overview
+        </div>
+        <div class="ref-item">
+            García, P. & Lee, S. (2025). Machine learning-based macronutrients optimization enhances nitrogen uptake and growth in <i>Phalaenopsis</i> plantlets. <i>Plant Cell, Tissue and Organ Culture (PCTOC)</i>, 162(3). https://doi.org/10.1007/s11240-025-03166-4
+        </div>
+        <div class="ref-item">
+            Hesp, C., et al. (2025). Integrating In Vitro Propagation and Machine Learning Modeling for Efficient Shoot and Root Development. <i>Horticulturae</i>, 11(8), 886. https://doi.org/10.3390/horticulturae11080886
+        </div>
+        
+        <div class="ref-item" style="margin-top: 40px; text-align: right; color: #e2e8f0; font-size: 1rem; border-top: 1px solid #334155; padding-top: 20px; letter-spacing: 1px;">
+            <strong>MAURICIO ORDOÑEZ ESPINOZA</strong>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
